@@ -29,16 +29,20 @@ button,input{font:inherit}
 .hero p{margin:6px 0 0;font-weight:600}
 </style>
 <header class="hero"><div class="wrap">
-  <small>NB HOBBY · กีฬาสี</small>
-  <h1 id="title">ลงทะเบียนกีฬาสี</h1>
+  <small>NB 4 COLORS SPORT DAY 2026 · ครั้งที่ 1</small>
+  <h1 id="title">ลงทะเบียนกีฬาสี NB 4 สี</h1>
   <p id="sub">เลือกสีของคุณ</p>
 </div></header>
 
 <style>
-.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:-28px;position:relative}
-.team{border:0;border-radius:16px;padding:18px 14px;text-align:start;cursor:pointer;color:#0b1428;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
-.team b{font-style:italic;font-size:24px;line-height:1}
-.team span{font-weight:600}
+.teams{display:grid;gap:12px;margin-top:-28px;position:relative}
+.team{border-radius:16px;padding:16px 18px;text-decoration:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:96px}
+.team b{font-style:italic;font-weight:800;font-size:30px;line-height:1}
+.team small{grid-column:1;font-weight:600;opacity:.85}
+.team span{grid-column:2;grid-row:1/3;font-weight:800;font-size:18px;text-align:end}
+.team span i{display:block;font-style:normal;font-size:14px;font-weight:600;opacity:.85}
+.team:active{transform:scale(.98)}
+.hint{color:var(--mut);text-align:center;margin:16px 0 0}
 .share{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .share h2{font-size:20px;margin-bottom:8px}
 .lrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -49,10 +53,7 @@ button,input{font:inherit}
 </style>
 <main class="wrap" id="home">
   <div class="teams" id="teams"></div>
-  <section class="share">
-    <h2>ลิ้งค์ส่งให้แต่ละสี</h2>
-    <div id="links"></div>
-  </section>
+  <p class="hint">แตะสีของชมรมคุณเพื่อลงทะเบียน</p>
 </main>
 
 <style>
@@ -95,9 +96,10 @@ input[type=text]{border:1px solid var(--line);background:#0e1830;color:var(--ink
   .m{background:var(--card);border:1px solid var(--line);border-bottom:3px solid var(--t);border-radius:14px;padding:10px;text-align:center}
   .m img,.m .ph{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;background:#0e1830;display:block}
   .m b{display:block;margin-top:6px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-  .empty{color:var(--mut);text-align:center;padding:24px 0}
+  .empty{color:var(--mut);text-align:center;padding:24px 0;grid-column:1/-1}
   .back{margin-top:24px;color:var(--mut);display:inline-block}
   </style>
+  <a class="back" href="./">← เปลี่ยนสี / กลับหน้ารวม</a>
   <section class="roster">
     <div class="rhead"><h2 id="rTitle">สมาชิก</h2><span id="rCount"></span></div>
     <div class="grid" id="grid"></div>
@@ -114,10 +116,10 @@ const TABLE = "sports_day_members";
 const BUCKET = "sportsday";
 
 const TEAMS = {
-  green:  {th:"สีเขียว",  c:"#22c55e", k:"#06210f"},
-  yellow: {th:"สีเหลือง", c:"#facc15", k:"#2a2100"},
-  blue:   {th:"สีน้ำเงิน", c:"#3b82f6", k:"#ffffff"},
-  red:    {th:"สีแดง",    c:"#ef4444", k:"#ffffff"}
+  red:    {th:"สีแดง",    c:"#ef4444", k:"#ffffff", clubs:"GODX · H.O.T · NB-NPB"},
+  blue:   {th:"สีน้ำเงิน", c:"#3b82f6", k:"#ffffff", clubs:"KMP · MBX · SW"},
+  green:  {th:"สีเขียว",  c:"#22c55e", k:"#06210f", clubs:"ROS · VHPD"},
+  yellow: {th:"สีเหลือง", c:"#facc15", k:"#2a2100", clubs:"SOT · PJD · Z.A.F.T"}
 };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -139,17 +141,10 @@ async function counts(){
 }
 
 async function home(){
-  const n = await counts().catch(()=>({}));
-  $("teams").innerHTML = Object.entries(TEAMS).map(([k,t]) =>
-    `<a class="team" href="?team=${k}" style="background:${t.c};color:${t.k};text-decoration:none"><b>${t.th}</b><span>${n[k]||0} คน</span></a>`).join("");
-  $("links").innerHTML = Object.entries(TEAMS).map(([k,t]) =>
-    `<div class="lrow"><span class="dot" style="background:${t.c}"></span><code>${esc(base+"?team="+k)}</code><button class="btn" data-k="${k}">คัดลอก</button></div>`).join("");
-  $("links").onclick = async e => {
-    const b = e.target.closest("button"); if(!b) return;
-    try{ await navigator.clipboard.writeText(base+"?team="+b.dataset.k); b.textContent="คัดลอกแล้ว"; }
-    catch{ b.textContent="กดค้างที่ลิ้งค์"; }
-    setTimeout(()=>b.textContent="คัดลอก",1800);
-  };
+  const draw = n => { $("teams").innerHTML = Object.entries(TEAMS).map(([k,t]) =>
+    `<a class="team" href="?team=${k}" style="background:${t.c};color:${t.k}"><b>${t.th}</b><small>${t.clubs}</small><span>${n[k]||0}<i>คน</i></span></a>`).join(""); };
+  draw({});
+  draw(await counts().catch(()=>({})));
 }
 
 function render(){
