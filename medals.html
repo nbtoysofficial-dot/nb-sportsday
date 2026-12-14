@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตารางเหรียญ · กีฬาสี NB 4 สี ครั้งที่ 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1226;--card:#131d38;--line:#2a3a5e;--ink:#eef2fa;--mut:#9aa8c4;--au:#f5c542;--ag:#c9d1dc;--cu:#d88a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Kanit,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3{margin:0;font-style:italic;font-weight:800;line-height:1.1}
+button,input{font:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1300px;margin:0 auto;padding:16px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.main{background:var(--au);color:#2a1d00;font-weight:800}
+.btn:focus-visible,.cb:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(90deg,#ef4444 0 25%,#3b82f6 25% 50%,#22c55e 50% 75%,#facc15 75%);padding:4px 0 0}
+.hero .in{background:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,3.6vw,48px)}
+.top small{display:block;color:var(--mut);font-weight:600;font-style:normal;font-size:15px;margin-top:4px}
+.prog{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.prog span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600}
+</style>
+<header class="hero"><div class="in"><div class="wrap">
+  <div class="top">
+    <div><h1>ตารางเหรียญ กีฬาสี NB 4 สี</h1><small>NB 4 COLORS SPORT DAY 2026 · ครั้งที่ 1</small></div>
+    <button class="btn" id="lockBtn">เข้าโหมดสตาฟ</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</div></div></header>
+
+<style>
+.table{display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:56px minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:16px;padding:12px 16px}
+.tr.hd{background:transparent;border:0;padding:0 16px;color:var(--mut);font-weight:600;font-size:14px}
+.tr.hd span{text-align:center}
+.pos{font-size:clamp(28px,3.4vw,48px);font-weight:800;font-style:italic;line-height:1}
+.tm b{display:block;font-style:italic;font-weight:800;font-size:clamp(22px,2.6vw,36px);line-height:1.05;color:var(--c)}
+.tm small{color:var(--mut);font-size:14px}
+.md{text-align:center;font-weight:800;font-size:clamp(28px,3.6vw,54px);line-height:1}
+.md.au{color:var(--au)}.md.ag{color:var(--ag)}.md.cu{color:var(--cu)}.md.tt{color:var(--ink)}
+.tr.first{box-shadow:0 0 0 2px var(--au) inset}
+@media(max-width:640px){.tr{grid-template-columns:36px minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:6px;padding:10px}.tr.hd{padding:0 10px;font-size:12px}}
+</style>
+<main class="wrap">
+  <div class="table" id="table"></div>
+</main>
+
+<style>
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ev h3{font-size:22px;margin-bottom:4px}
+.ev .sub{color:var(--mut);font-size:14px;margin-bottom:8px}
+.slot{display:block;width:100%;text-align:start;background:#0e1830;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink);cursor:default}
+.staff .slot{cursor:pointer}
+.slot .nm{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.slot .nm em{font-style:normal;color:var(--mut);font-weight:400;font-size:14px}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pl span{border-radius:8px;padding:2px 10px;font-size:14px;font-weight:600;background:var(--c);color:var(--k)}
+.pl span i{font-style:normal;opacity:.85}
+.wait{color:var(--mut);font-size:14px;margin-top:4px}
+.sec{margin:18px 0 10px;font-size:26px}
+</style>
+<section class="wrap">
+  <h2 class="sec">ผลแต่ละรายการ</h2>
+  <div class="evs" id="evs"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(4,8,20,.86);display:grid;place-items:center;padding:12px;z-index:9;overflow:auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(560px,100%);display:grid;gap:12px}
+.box p{margin:0;color:var(--mut);min-height:1.3em}
+.place{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.place b{font-size:17px}
+.cbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cb{border:3px solid var(--c);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;font-weight:600;cursor:pointer}
+.cb.on{background:var(--c);color:var(--k)}
+.box input{border:1px solid var(--line);background:#0e1830;color:var(--ink);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px}
+#pin{font-size:24px;text-align:center;letter-spacing:.3em}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<div class="ov hidden" id="pinOv">
+  <form class="box" id="pinForm">
+    <h2>รหัสสตาฟ</h2>
+    <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12">
+    <p id="pinMsg"></p>
+    <div class="row"><button class="btn main" style="flex:1">เข้า</button><button type="button" class="btn" id="pinX">ปิด</button></div>
+  </form>
+</div>
+<div class="ov hidden" id="edOv">
+  <form class="box" id="edForm">
+    <h2 id="edTitle"></h2>
+    <div id="edPlaces"></div>
+    <p id="edMsg"></p>
+    <div class="row">
+      <button class="btn main" style="flex:1">บันทึกผล</button>
+      <button type="button" class="btn" id="edClear">ล้างผล</button>
+      <button type="button" class="btn" id="edX">ปิด</button>
+    </div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL = "https://shfpzkrpgdtpkmvohslf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_f8U_xR24o-q1iU2g3iNwoQ_FIWqhRLF";
+
+const TEAMS = {
+  red:    {th:"สีแดง",    c:"#ef4444", k:"#ffffff", clubs:"GODX · H.O.T · NB-NPB"},
+  blue:   {th:"สีน้ำเงิน", c:"#3b82f6", k:"#ffffff", clubs:"KMP · MBX · SW"},
+  green:  {th:"สีเขียว",  c:"#22c55e", k:"#06210f", clubs:"ROS · VHPD"},
+  yellow: {th:"สีเหลือง", c:"#facc15", k:"#2a2100", clubs:"SOT · PJD · Z.A.F.T"}
+};
+const TK = Object.keys(TEAMS);
+const PLACES = ["ทอง","เงิน","ทองแดง","อันดับ 4"];
+const PL_ICON = ["🥇","🥈","🥉","4"];
+
+// รายการแข่งขัน 8 รายการ · 27 เหรียญทอง
+const day2 = (key, title, subs) => [1,2].flatMap(d => subs.map((s, i) => ({id:`${key}-d${d}-${i+1}`, label:`วันที่ ${d} · ${s}`})));
+const EVENTS = [
+  {key:"bbx",   title:"1. Beyblade X",            sub:"3 รุ่น × 2 วัน",       slots: day2("bbx","", ["รุ่นที่ 1","รุ่นที่ 2","รุ่นที่ 3"])},
+  {key:"tmy",   title:"2. Tamiya Mini 4WD",       sub:"2 รุ่น × 2 วัน",       slots: day2("tmy","", ["รุ่นที่ 1","รุ่นที่ 2"])},
+  {key:"nado",  title:"3. Nado",                  sub:"2 รุ่น × 2 วัน",       slots: day2("nado","", ["รุ่นใช้อาวุธเท่านั้น","รุ่น Open"])},
+  {key:"bariba",title:"4. Bariba Rewards",        sub:"2 รอบ × 2 วัน · รุ่น Open", slots: day2("bariba","", ["รอบที่ 1","รอบที่ 2"])},
+  {key:"hw",    title:"5. Hot Wheels",            sub:"2 รอบ × 2 วัน",       slots: day2("hw","", ["รอบที่ 1","รอบที่ 2"])},
+  {key:"poker", title:"6. Poker (PPPoker)",       sub:"1 รอบ × 2 วัน",       slots: day2("poker","", ["รอบชิงเหรียญ"])},
+  {key:"xk",    title:"7. X Kingdom Card",        sub:"1 รอบ × 2 วัน",       slots: day2("xk","", ["รอบชิงเหรียญ"])},
+  {key:"cheer", title:"8. กองเชียร์ & เชียร์ลีดเดอร์", sub:"ตัดสินรวมเมื่อจบวันที่ 2 โดยคณะกรรมการ", slots:[{id:"cheer", label:"ตัดสินรวม"}]}
+];
+const ALL_SLOTS = EVENTS.flatMap(e => e.slots.map(s => ({...s, ev:e})));
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sty = t => `--c:${TEAMS[t].c};--k:${TEAMS[t].k}`;
+
+let pin = ""; try{ pin = localStorage.getItem("sd_pin") || ""; }catch{}
+let staff = false, medals = {}, editing = null, draft = null;
+
+async function load(){
+  const {data, error} = await sb.from("sports_day_medals").select("slot,places");
+  if(error) return;
+  medals = {}; data.forEach(r => { if(Array.isArray(r.places)) medals[r.slot] = r.places; });
+  render();
+}
+
+function tally(){
+  const t = {}; TK.forEach(k => t[k] = [0,0,0,0]);
+  Object.values(medals).forEach(ps => ps.forEach((p, i) => { if(p && TEAMS[p.c] && i < 4) t[p.c][i]++; }));
+  return t;
+}
+
+function render(){
+  const t = tally();
+  const order = TK.slice().sort((a,b) => t[b][0]-t[a][0] || t[b][1]-t[a][1] || t[b][2]-t[a][2] || a.localeCompare(b));
+  const anyMedal = order.some(k => t[k][0]+t[k][1]+t[k][2] > 0);
+  let pos = 0, prev = null;
+  $("table").innerHTML = `<div class="tr hd"><span></span><span style="text-align:start">สี</span><span>🥇 ทอง</span><span>🥈 เงิน</span><span>🥉 ทองแดง</span><span>รวม</span></div>` +
+    order.map((k, i) => {
+      const key = t[k].slice(0,3).join(","); if(key !== prev){ pos = i + 1; prev = key; }
+      const tot = t[k][0]+t[k][1]+t[k][2];
+      return `<div class="tr${anyMedal && pos === 1 ? " first" : ""}" style="${sty(k)}">
+        <span class="pos">${anyMedal ? pos : "-"}</span>
+        <div class="tm"><b>${TEAMS[k].th}</b><small>${TEAMS[k].clubs}</small></div>
+        <span class="md au">${t[k][0]}</span><span class="md ag">${t[k][1]}</span><span class="md cu">${t[k][2]}</span><span class="md tt">${tot}</span></div>`;
+    }).join("");
+
+  const done = ALL_SLOTS.filter(s => medals[s.id]?.[0]?.c).length;
+  $("prog").innerHTML = `<span>มอบเหรียญทองแล้ว ${done} / ${ALL_SLOTS.length}</span><span>เหรียญทั้งหมด 81 เหรียญ</span>`;
+
+  $("evs").innerHTML = EVENTS.map(e => `<div class="ev"><h3>${esc(e.title)}</h3><div class="sub">${esc(e.sub)}</div>` +
+    e.slots.map(s => {
+      const ps = medals[s.id];
+      const body = ps ? `<div class="pl">${ps.map((p, i) => p && TEAMS[p.c] ? `<span style="${sty(p.c)}">${PL_ICON[i]} ${TEAMS[p.c].th}${p.n ? ` <i>${esc(p.n)}</i>` : ""}</span>` : "").join("")}</div>`
+                      : `<div class="wait">ยังไม่แข่ง</div>`;
+      return `<button type="button" class="slot" data-slot="${s.id}"><div class="nm">${esc(s.label)}${staff ? `<em>${ps ? "แก้ผล" : "ใส่ผล"}</em>` : ""}</div>${body}</button>`;
+    }).join("") + `</div>`).join("");
+  document.body.classList.toggle("staff", staff);
+}
+
+// ---------- staff ----------
+function setStaff(on){ staff = on; $("lockBtn").textContent = on ? "ออกจากโหมดสตาฟ" : "เข้าโหมดสตาฟ"; render(); }
+$("lockBtn").onclick = () => {
+  if(staff){ try{ localStorage.removeItem("sd_pin"); }catch{} pin = ""; setStaff(false); return; }
+  $("pinOv").classList.remove("hidden"); $("pin").value = ""; $("pinMsg").textContent = ""; $("pin").focus();
+};
+$("pinX").onclick = () => $("pinOv").classList.add("hidden");
+$("pinForm").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("pin").value.trim();
+  const {data} = await sb.rpc("sd_pin_ok", {p_pin: p});
+  if(data === true){ pin = p; try{ localStorage.setItem("sd_pin", p); }catch{} $("pinOv").classList.add("hidden"); setStaff(true); }
+  else $("pinMsg").textContent = "รหัสไม่ถูกต้อง";
+};
+
+// ---------- editor ----------
+$("evs").onclick = e => {
+  const b = e.target.closest(".slot"); if(!b || !staff) return;
+  editing = ALL_SLOTS.find(s => s.id === b.dataset.slot);
+  draft = (medals[editing.id] || [null,null,null,null]).map(p => p ? {...p} : {c:"", n:""});
+  $("edTitle").textContent = `${editing.ev.title.replace(/^\d+\.\s*/,"")} · ${editing.label}`;
+  $("edMsg").textContent = editing.id === "cheer" ? "กองเชียร์: แต่ละสีได้อันดับเดียว" : "อันดับเดียวกันเป็นคนสีเดียวกันได้ เลือกสีของผู้ชนะแต่ละอันดับ";
+  renderEd(); $("edOv").classList.remove("hidden");
+};
+function renderEd(){
+  const w = $("edPlaces"); w.innerHTML = "";
+  draft.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "place";
+    const h = document.createElement("b"); h.textContent = `${PL_ICON[i]} ${PLACES[i]}`; d.append(h);
+    const cbs = document.createElement("div"); cbs.className = "cbs";
+    TK.forEach(k => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "cb" + (p.c === k ? " on" : "");
+      c.style.cssText = sty(k); c.textContent = TEAMS[k].th;
+      c.onclick = () => { p.c = p.c === k ? "" : k; renderEd(); };
+      cbs.append(c);
+    });
+    const inp = document.createElement("input"); inp.placeholder = "ชื่อผู้ชนะ / ทีม (ไม่ใส่ก็ได้)"; inp.maxLength = 60; inp.value = p.n || "";
+    inp.oninput = () => p.n = inp.value;
+    d.append(cbs, inp); w.append(d);
+  });
+}
+$("edX").onclick = () => $("edOv").classList.add("hidden");
+$("edForm").onsubmit = async e => {
+  e.preventDefault();
+  const places = draft.map(p => p.c ? {c:p.c, n:(p.n||"").trim().slice(0,60)} : null);
+  if(!places[0]){ $("edMsg").textContent = "ต้องเลือกสีที่ได้เหรียญทองก่อน"; return; }
+  if(editing.id === "cheer"){ const cs = places.filter(Boolean).map(p => p.c); if(new Set(cs).size !== cs.length){ $("edMsg").textContent = "กองเชียร์: แต่ละสีได้อันดับเดียว"; return; } }
+  const {error} = await sb.rpc("sd_set_medal", {p_pin: pin, p_slot: editing.id, p_places: places});
+  if(error){ $("edMsg").textContent = "บันทึกไม่สำเร็จ ลองใหม่"; return; }
+  $("edOv").classList.add("hidden"); load();
+};
+$("edClear").onclick = async () => {
+  const b = $("edClear");
+  if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "แตะอีกครั้งเพื่อล้าง"; return; }
+  b.dataset.sure = ""; b.textContent = "ล้างผล";
+  const {error} = await sb.rpc("sd_clear_medal", {p_pin: pin, p_slot: editing.id});
+  if(error){ $("edMsg").textContent = "ล้างไม่สำเร็จ"; return; }
+  $("edOv").classList.add("hidden"); load();
+};
+
+// ---------- start ----------
+render();
+(async () => {
+  await load();
+  if(pin){ const {data} = await sb.rpc("sd_pin_ok", {p_pin: pin}); setStaff(data === true); }
+  setInterval(load, 8000);
+})();
+}
+</script>
+</body>
+</html>

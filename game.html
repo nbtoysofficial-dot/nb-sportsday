@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กีฬาสี NB Hobby · สุ่มนักกีฬา &amp; คะแนน</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1428;--card:#141f38;--line:#2a3a5e;--ink:#eef2fa;--mut:#9aa8c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Kanit,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3{margin:0;font-style:italic;font-weight:800;line-height:1.1}
+button,input{font:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1400px;margin:0 auto;padding:16px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.big{min-height:60px;font-size:22px;padding:0 32px;background:#fff;color:var(--bg);font-style:italic;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:clamp(26px,3.4vw,44px)}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sc{background:var(--c);color:var(--k);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:end;position:relative;overflow:hidden}
+.sc b{font-style:italic;font-size:clamp(18px,2vw,28px);line-height:1}
+.sc i{font-style:normal;font-weight:800;font-size:clamp(36px,5vw,72px);line-height:.9}
+.sc small{position:absolute;top:8px;right:12px;font-weight:600;opacity:.8}
+.sc.lead::after{content:"นำอยู่";position:absolute;left:16px;top:8px;font-size:13px;font-weight:600;opacity:.85}
+.sc.lead b{margin-top:16px}
+@media(max-width:700px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1>กีฬาสี NB Hobby</h1>
+    <button class="btn" id="lockBtn">เข้าโหมดสตาฟ</button>
+  </div>
+  <div class="score" id="score"></div>
+</div>
+
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lbl{color:var(--mut);font-weight:600;margin-right:4px}
+.chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer}
+.chip.on{background:#fff;color:var(--bg);border-color:#fff}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.slot{background:#0e1830;border:3px solid var(--c);border-radius:18px;padding:12px;text-align:center;position:relative}
+.slot .tn{display:inline-block;background:var(--c);color:var(--k);font-weight:800;font-style:italic;border-radius:8px;padding:2px 12px;margin-bottom:10px}
+.slot img,.slot .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:#1a2747}
+.slot .nm{font-weight:800;font-style:italic;font-size:clamp(18px,2vw,28px);margin-top:8px;line-height:1.15;min-height:1.2em;overflow-wrap:anywhere}
+.slot .re{margin-top:8px;min-height:36px;font-size:14px}
+.slot.spin img{filter:blur(1px) brightness(.85)}
+.slot.land{animation:land .5s ease}
+@keyframes land{0%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(max-width:700px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.note{color:var(--mut);text-align:center;margin:8px 0 0}
+</style>
+<main class="wrap">
+  <section class="stage">
+    <div id="setup">
+      <div class="row"><span class="lbl">เกม</span><span id="games" class="row"></span></div>
+      <div class="row" style="margin-top:10px"><span class="lbl">รูปแบบ</span>
+        <button class="chip" data-mode="duel">ตัวต่อตัว (2 คู่ → ชิง)</button>
+        <button class="chip" data-mode="ffa">4 สีพร้อมกัน</button>
+        <span class="lbl" style="margin-left:12px">คะแนน</span>
+        <button class="chip" data-mult="1">ปกติ</button>
+        <button class="chip" data-mult="2">x2</button>
+      </div>
+    </div>
+
+    <div class="slots" id="slots"></div>
+
+    <div class="acts" id="actsDraw">
+      <button class="btn big" id="drawBtn">สุ่มนักกีฬา</button>
+      <button class="btn big hidden" id="okBtn">ยืนยัน เริ่มแข่ง</button>
+    </div>
+    <p class="note" id="note"></p>
+
+    <style>
+    .res h2{font-size:28px;text-align:center;margin-bottom:6px}
+    .matches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+    .match{background:#0e1830;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .match h3{font-size:18px;color:var(--mut);margin-bottom:8px;font-style:normal;font-weight:600}
+    .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+    .vs>span{font-weight:800;font-style:italic;color:var(--mut)}
+    .pick{border:3px solid var(--c);background:transparent;color:var(--ink);border-radius:14px;padding:8px;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:64px;text-align:start}
+    .pick img,.pick .ph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:#1a2747}
+    .pick b{font-size:17px;line-height:1.15;overflow-wrap:anywhere}
+    .pick.win{background:var(--c);color:var(--k)}
+    .pick.lose{opacity:.4}
+    .pick .rk{margin-left:auto;font-weight:800;font-style:italic;font-size:22px}
+    .ffa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+    @media(max-width:700px){.matches,.ffa{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <div class="res hidden" id="res">
+      <h2 id="resTitle">ใครชนะ?</h2>
+      <p class="note" id="resNote"></p>
+      <div id="resBody"></div>
+      <div class="acts" style="margin-top:16px">
+        <button class="btn big" id="saveBtn" disabled>บันทึกผล</button>
+        <button class="btn" id="cancelBtn">ยกเลิกรอบนี้</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.hist{margin-top:6px}
+.hist h2{font-size:24px;margin-bottom:10px}
+.hr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.hr .g{font-weight:600;min-width:150px}
+.hr .g small{display:block;color:var(--mut);font-weight:400}
+.hr .ps{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.tag{background:var(--c);color:var(--k);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:600}
+.hr .del{min-height:36px;font-size:14px}
+.empty{color:var(--mut);padding:12px 0}
+</style>
+<section class="wrap hist">
+  <h2>ผลแต่ละรอบ</h2>
+  <div id="hist"><p class="empty">ยังไม่มีการแข่ง</p></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,10,22,.85);display:grid;place-items:center;padding:16px;z-index:9}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(360px,100%);display:grid;gap:12px}
+.box input{border:1px solid var(--line);background:#0e1830;color:var(--ink);border-radius:12px;min-height:52px;padding:0 14px;font-size:24px;text-align:center;letter-spacing:.3em}
+.box p{margin:0;color:var(--mut);min-height:1.3em}
+</style>
+<div class="ov hidden" id="ov">
+  <form class="box" id="pinForm">
+    <h2>รหัสสตาฟ</h2>
+    <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12">
+    <p id="pinMsg"></p>
+    <div class="row"><button class="btn big" style="flex:1">เข้า</button><button type="button" class="btn" id="pinX">ปิด</button></div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL = "https://shfpzkrpgdtpkmvohslf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_f8U_xR24o-q1iU2g3iNwoQ_FIWqhRLF";
+
+const TEAMS = {
+  green:  {th:"สีเขียว",  c:"#22c55e", k:"#06210f"},
+  yellow: {th:"สีเหลือง", c:"#facc15", k:"#2a2100"},
+  blue:   {th:"สีน้ำเงิน", c:"#3b82f6", k:"#ffffff"},
+  red:    {th:"สีแดง",    c:"#ef4444", k:"#ffffff"}
+};
+const TK = Object.keys(TEAMS);
+const GAMES = [["Beyblade X","duel"],["Hot Wheels","ffa"],["Bariba","duel"],["Nado","duel"],["ปาโป่ง","ffa"],["ปากระป๋อง","ffa"]];
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const sty = t => `--c:${TEAMS[t].c};--k:${TEAMS[t].k}`;
+const okUrl = u => typeof u === "string" && u.startsWith("https://");
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+let pin = ""; try{ pin = localStorage.getItem("sd_pin") || ""; }catch{}
+let staff = false;
+let members = [], rounds = [];
+let game = GAMES[0][0], mode = GAMES[0][1], mult = 1;
+let pick = {}, pairs = null, current = null, sel = {}, order = [], spinning = false;
+
+// ---------- helpers ----------
+function photoEl(p, cls){
+  if(p && okUrl(p.photo)){ const i = document.createElement("img"); i.src = p.photo; i.alt = ""; if(cls) i.className = cls; return i; }
+  const d = document.createElement("div"); d.className = "ph"; return d;
+}
+const pts = (r, t) => r.ranks && r.ranks[t] ? Math.max(0, 5 - r.ranks[t]) * (r.multiplier || 1) : 0;
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+// ---------- data ----------
+async function load(){
+  const [m, r] = await Promise.all([
+    sb.from("sports_day_members").select("id,team,name,photo_url").order("created_at"),
+    sb.from("sports_day_rounds").select("*").order("id")
+  ]);
+  if(!m.error) members = m.data.map(x => ({id:x.id, team:x.team, name:x.name, photo:x.photo_url}));
+  if(!r.error) rounds = r.data;
+  renderScore(); renderHist();
+}
+
+function renderScore(){
+  const tot = {}; TK.forEach(t => tot[t] = 0);
+  rounds.filter(r => r.status === "done").forEach(r => TK.forEach(t => tot[t] += pts(r, t)));
+  const max = Math.max(...TK.map(t => tot[t]));
+  const cnt = t => members.filter(m => m.team === t).length;
+  $("score").innerHTML = TK.map(t =>
+    `<div class="sc${max > 0 && tot[t] === max ? " lead" : ""}" style="${sty(t)}"><small>${cnt(t)} คน</small><b>${TEAMS[t].th}</b><i>${tot[t]}</i></div>`).join("");
+}
+
+function renderHist(){
+  const done = rounds.filter(r => r.status === "done").reverse();
+  const h = $("hist"); h.innerHTML = "";
+  if(!done.length){ h.innerHTML = `<p class="empty">ยังไม่มีการแข่ง</p>`; return; }
+  done.forEach((r, i) => {
+    const row = document.createElement("div"); row.className = "hr";
+    const g = document.createElement("div"); g.className = "g";
+    g.textContent = `รอบ ${done.length - i} · ${r.game}`;
+    const sm = document.createElement("small"); sm.textContent = r.multiplier > 1 ? `คะแนน x${r.multiplier}` : (r.mode === "duel" ? "ตัวต่อตัว" : "4 สีพร้อมกัน");
+    g.append(sm);
+    const ps = document.createElement("div"); ps.className = "ps";
+    TK.filter(t => r.ranks && r.ranks[t]).sort((a,b) => r.ranks[a] - r.ranks[b]).forEach(t => {
+      const s = document.createElement("span"); s.className = "tag"; s.style.cssText = sty(t);
+      s.textContent = `${r.ranks[t]}. ${r.players[t]?.name || ""} +${pts(r,t)}`;
+      ps.append(s);
+    });
+    row.append(g, ps);
+    if(staff){
+      const d = document.createElement("button"); d.className = "btn del"; d.textContent = "ลบรอบนี้";
+      d.onclick = async () => {
+        if(d.dataset.sure !== "1"){ d.dataset.sure = "1"; d.textContent = "แตะอีกครั้งเพื่อลบ"; return; }
+        const {error} = await sb.rpc("sd_delete_round", {p_pin: pin, p_id: r.id});
+        if(error) d.textContent = "ลบไม่สำเร็จ"; else load();
+      };
+      row.append(d);
+    }
+    h.append(row);
+  });
+}
+
+// ---------- staff ----------
+function setStaff(on){
+  staff = on;
+  $("lockBtn").textContent = on ? "ออกจากโหมดสตาฟ" : "เข้าโหมดสตาฟ";
+  $("setup").classList.toggle("hidden", !on);
+  $("actsDraw").classList.toggle("hidden", !on);
+  if(!on){ $("res").classList.add("hidden"); }
+  renderHist();
+  if(on) resume();
+  else { $("slots").innerHTML = ""; $("note").textContent = "หน้าคะแนนสด · สตาฟกดปุ่มมุมขวาบนเพื่อสุ่มนักกีฬา"; }
+}
+$("lockBtn").onclick = () => {
+  if(staff){ try{ localStorage.removeItem("sd_pin"); }catch{} pin = ""; setStaff(false); return; }
+  $("ov").classList.remove("hidden"); $("pin").value = ""; $("pinMsg").textContent = ""; $("pin").focus();
+};
+$("pinX").onclick = () => $("ov").classList.add("hidden");
+$("pinForm").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("pin").value.trim();
+  const {data} = await sb.rpc("sd_pin_ok", {p_pin: p});
+  if(data === true){ pin = p; try{ localStorage.setItem("sd_pin", p); }catch{} $("ov").classList.add("hidden"); setStaff(true); }
+  else $("pinMsg").textContent = "รหัสไม่ถูกต้อง";
+};
+
+// ---------- setup ----------
+function renderSetup(){
+  $("games").innerHTML = GAMES.map(([g]) => `<button class="chip${g === game ? " on" : ""}" data-game="${g}">${g}</button>`).join("");
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  document.querySelectorAll("[data-mult]").forEach(b => b.classList.toggle("on", +b.dataset.mult === mult));
+}
+$("setup").onclick = e => {
+  const b = e.target.closest("button"); if(!b || spinning || current) return;
+  if(b.dataset.game){ game = b.dataset.game; mode = GAMES.find(g => g[0] === game)[1]; }
+  if(b.dataset.mode) mode = b.dataset.mode;
+  if(b.dataset.mult) mult = +b.dataset.mult;
+  renderSetup(); if(Object.keys(pick).length) renderSlots();
+};
+
+// ---------- draw ----------
+function pool(t, exclude){
+  const all = members.filter(m => m.team === t);
+  const played = new Set(rounds.flatMap(r => TK.map(k => r.players?.[k]?.id)).filter(Boolean));
+  let c = all.filter(m => !played.has(m.id) && m.id !== exclude);
+  if(!c.length) c = all.filter(m => m.id !== exclude);
+  if(!c.length) c = all;
+  return c;
+}
+
+function renderSlots(spinSet){
+  const s = $("slots"); s.innerHTML = "";
+  TK.forEach(t => {
+    const d = document.createElement("div"); d.className = "slot"; d.style.cssText = sty(t); d.id = "slot-" + t;
+    const tn = document.createElement("span"); tn.className = "tn"; tn.textContent = TEAMS[t].th;
+    const p = pick[t];
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p ? p.name : (members.some(m => m.team === t) ? "?" : "ไม่มีสมาชิก");
+    d.append(tn, photoEl(p), nm);
+    if(p && !current && !spinSet){
+      const re = document.createElement("button"); re.className = "btn re"; re.textContent = "สุ่มคนนี้ใหม่";
+      re.onclick = () => spin([t]);
+      d.append(re);
+    }
+    s.append(d);
+  });
+  if(pairs && mode === "duel" && !spinSet && Object.keys(pick).length === 4)
+    $("note").textContent = `คู่ที่ 1: ${TEAMS[pairs[0][0]].th} vs ${TEAMS[pairs[0][1]].th} · คู่ที่ 2: ${TEAMS[pairs[1][0]].th} vs ${TEAMS[pairs[1][1]].th}`;
+}
+
+function spin(teams){
+  spinning = true;
+  $("drawBtn").disabled = true; $("okBtn").classList.add("hidden");
+  const final = {};
+  teams.forEach(t => { const c = pool(t, pick[t]?.id); if(c.length) final[t] = rnd(c); else delete pick[t]; });
+  renderSlots(true);
+  const live = teams.filter(t => final[t]);
+  if(teams.length === 4){ const o = shuffle(TK.filter(t => final[t] || pick[t])); pairs = o.length === 4 ? [[o[0],o[1]],[o[2],o[3]]] : null; }
+  if(!live.length){ finishSpin(); return; }
+  const timers = {}, start = performance.now();
+  let left = live.length;
+  live.forEach((t, i) => {
+    const slot = $("slot-" + t); slot.classList.add("spin");
+    const all = members.filter(m => m.team === t);
+    const stopAt = reduce ? 0 : 1600 + i * 650;
+    const tick = () => {
+      const stop = performance.now() - start >= stopAt;
+      const p = stop ? final[t] : rnd(all);
+      slot.replaceChild(photoEl(p), slot.children[1]);
+      slot.children[2].textContent = p.name;
+      if(stop){
+        clearInterval(timers[t]); pick[t] = final[t];
+        slot.classList.remove("spin"); slot.classList.add("land");
+        if(--left === 0) finishSpin();
+      }
+    };
+    timers[t] = setInterval(tick, 90); tick();
+  });
+}
+function finishSpin(){
+  spinning = false; renderSlots();
+  $("drawBtn").disabled = false; $("drawBtn").textContent = "สุ่มใหม่ทั้งหมด";
+  const n = Object.keys(pick).length;
+  $("okBtn").classList.toggle("hidden", n < 2);
+  if(mode === "ffa" || !pairs) $("note").textContent = n < 2 ? "ต้องมีสมาชิกอย่างน้อย 2 สี" : "";
+}
+$("drawBtn").onclick = () => { if(!members.length){ $("note").textContent = "ยังไม่มีคนลงทะเบียน"; return; } pick = {}; spin(TK); };
+
+$("okBtn").onclick = async () => {
+  const useMode = mode === "duel" && pairs && Object.keys(pick).length === 4 ? "duel" : "ffa";
+  const players = {}; TK.forEach(t => { if(pick[t]) players[t] = {id: pick[t].id, name: pick[t].name, photo: pick[t].photo}; });
+  if(useMode === "duel") players._pairs = pairs;
+  $("okBtn").disabled = true;
+  const {data, error} = await sb.rpc("sd_create_round", {p_pin: pin, p_game: game, p_mode: useMode, p_players: players, p_mult: mult});
+  $("okBtn").disabled = false;
+  if(error){ $("note").textContent = "บันทึกไม่สำเร็จ ลองใหม่"; return; }
+  current = {id: data, game, mode: useMode, players, multiplier: mult};
+  await load(); startResult();
+};
+
+// ---------- result ----------
+function resume(){
+  renderSetup();
+  const d = rounds.find(r => r.status === "drawn");
+  if(d){
+    current = d; pick = {}; TK.forEach(t => { if(d.players[t]) pick[t] = d.players[t]; });
+    pairs = d.players._pairs || null; mode = d.mode; game = d.game; mult = d.multiplier;
+    renderSetup(); renderSlots(); startResult();
+  } else {
+    $("note").textContent = members.length ? `เลือกเกมแล้วกดสุ่ม · สมาชิกทั้งหมด ${members.length} คน` : "ยังไม่มีคนลงทะเบียน";
+    renderSlots();
+  }
+}
+
+function pickBtn(t, state, rank){
+  const b = document.createElement("button"); b.className = "pick" + (state ? " " + state : ""); b.style.cssText = sty(t); b.dataset.t = t;
+  const p = current.players[t];
+  const nm = document.createElement("b"); nm.textContent = p.name;
+  b.append(photoEl(p), nm);
+  if(rank){ const r = document.createElement("span"); r.className = "rk"; r.textContent = "#" + rank; b.append(r); }
+  return b;
+}
+
+function startResult(){
+  $("actsDraw").classList.add("hidden"); $("slots").classList.add("hidden");
+  $("res").classList.remove("hidden");
+  sel = {}; order = [];
+  $("resTitle").textContent = `${current.game}${current.multiplier > 1 ? " · คะแนน x" + current.multiplier : ""}`;
+  renderResult();
+}
+
+function matchBox(title, key, a, b){
+  const box = document.createElement("div"); box.className = "match";
+  const h = document.createElement("h3"); h.textContent = title; box.append(h);
+  const vs = document.createElement("div"); vs.className = "vs";
+  const w = sel[key];
+  const ba = pickBtn(a, w ? (w === a ? "win" : "lose") : ""), bb = pickBtn(b, w ? (w === b ? "win" : "lose") : "");
+  ba.onclick = () => { sel[key] = a; fixDownstream(key); renderResult(); };
+  bb.onclick = () => { sel[key] = b; fixDownstream(key); renderResult(); };
+  const v = document.createElement("span"); v.textContent = "VS";
+  vs.append(ba, v, bb); box.append(vs);
+  return box;
+}
+function fixDownstream(key){ if(key.startsWith("s")){ delete sel.f; delete sel.t; } }
+
+function renderResult(){
+  const body = $("resBody"); body.innerHTML = "";
+  let ranks = null;
+  if(current.mode === "duel"){
+    const [p1, p2] = current.players._pairs;
+    $("resNote").textContent = "แตะผู้ชนะของแต่ละคู่";
+    const g = document.createElement("div"); g.className = "matches";
+    g.append(matchBox("รอบแรก คู่ที่ 1", "s0", p1[0], p1[1]), matchBox("รอบแรก คู่ที่ 2", "s1", p2[0], p2[1]));
+    if(sel.s0 && sel.s1){
+      const l0 = p1.find(t => t !== sel.s0), l1 = p2.find(t => t !== sel.s1);
+      g.append(matchBox("ชิงชนะเลิศ", "f", sel.s0, sel.s1), matchBox("ชิงที่ 3", "t", l0, l1));
+      if(sel.f && sel.t){
+        ranks = {};
+        ranks[sel.f] = 1; ranks[sel.f === sel.s0 ? sel.s1 : sel.s0] = 2;
+        ranks[sel.t] = 3; ranks[sel.t === l0 ? l1 : l0] = 4;
+      }
+    }
+    body.append(g);
+  } else {
+    const ts = TK.filter(t => current.players[t]);
+    $("resNote").textContent = "แตะตามลำดับเข้าเส้นชัย ที่ 1 ก่อน (แตะซ้ำเพื่อยกเลิก)";
+    const g = document.createElement("div"); g.className = "ffa";
+    ts.forEach(t => {
+      const i = order.indexOf(t);
+      const b = pickBtn(t, i >= 0 ? "win" : "", i >= 0 ? i + 1 : 0);
+      b.onclick = () => { const j = order.indexOf(t); if(j >= 0) order.splice(j, 1); else order.push(t); renderResult(); };
+      g.append(b);
+    });
+    body.append(g);
+    if(order.length === ts.length){ ranks = {}; order.forEach((t, i) => ranks[t] = i + 1); }
+  }
+  $("saveBtn").disabled = !ranks;
+  $("saveBtn").onclick = async () => {
+    $("saveBtn").disabled = true;
+    const {error} = await sb.rpc("sd_finish_round", {p_pin: pin, p_id: current.id, p_ranks: ranks});
+    if(error){ $("resNote").textContent = "บันทึกไม่สำเร็จ ลองใหม่"; $("saveBtn").disabled = false; return; }
+    endRound();
+  };
+}
+
+function endRound(){
+  current = null; pick = {}; pairs = null;
+  $("res").classList.add("hidden"); $("slots").classList.remove("hidden"); $("actsDraw").classList.remove("hidden");
+  $("drawBtn").textContent = "สุ่มนักกีฬา"; $("okBtn").classList.add("hidden");
+  load().then(() => { renderSlots(); $("note").textContent = "บันทึกแล้ว · สุ่มรอบต่อไปได้เลย"; });
+}
+$("cancelBtn").onclick = async () => {
+  const b = $("cancelBtn");
+  if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "แตะอีกครั้งเพื่อยกเลิก"; return; }
+  b.dataset.sure = ""; b.textContent = "ยกเลิกรอบนี้";
+  await sb.rpc("sd_delete_round", {p_pin: pin, p_id: current.id});
+  endRound();
+};
+
+// ---------- start ----------
+(async () => {
+  await load();
+  if(pin){ const {data} = await sb.rpc("sd_pin_ok", {p_pin: pin}); setStaff(data === true); }
+  else setStaff(false);
+  setInterval(() => { if(!spinning) load(); }, 8000);
+})();
+}
+</script>
+</body>
+</html>
